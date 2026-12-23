@@ -7,8 +7,7 @@ export const Route = createFileRoute('/api/google/oauth/start')({
     handlers: {
       GET: async ({ request }) => {
         const url = new URL(request.url)
-        const requestedMode = url.searchParams.get('mode')
-        const mode = requestedMode === 'reconnect' || requestedMode === 'connect_tasks' ? requestedMode : 'connect'
+        const mode = url.searchParams.get('mode') === 'reconnect' ? 'reconnect' : 'connect'
         const googleAccountId = url.searchParams.get('accountId') ?? undefined
         const result = await startGoogleOAuthUseCase({
           db: env.DB,

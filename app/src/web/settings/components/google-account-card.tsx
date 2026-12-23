@@ -6,22 +6,16 @@ export function GoogleAccountCard({
   account,
   disconnecting,
   patchingCalendarId,
-  patchingTaskListId,
   onDisconnect,
   onReconnect,
-  onConnectTasks,
   onToggleCalendar,
-  onToggleTaskList,
 }: {
   account: GoogleAccountPublic
   disconnecting: boolean
   patchingCalendarId: string | null
-  patchingTaskListId: string | null
   onDisconnect: () => void
   onReconnect: () => void
-  onConnectTasks: () => void
   onToggleCalendar: (calendarRowId: string, enabled: boolean) => void
-  onToggleTaskList: (taskListRowId: string, enabled: boolean) => void
 }) {
   const needsReconnect = account.status === 'needs_reconnect'
   return (
@@ -34,11 +28,6 @@ export function GoogleAccountCard({
               <Chip size="sm" color="warning">
                 Reconectar
               </Chip>
-            ) : null}
-            {!needsReconnect && !account.tasksAuthorized ? (
-              <Button size="sm" variant="outline" onPress={onConnectTasks}>
-                Conectar Google Tasks
-              </Button>
             ) : null}
           </div>
           <div className="flex gap-2">
@@ -70,21 +59,6 @@ export function GoogleAccountCard({
               </Checkbox.Content>
             </Checkbox>
           ))}
-          {account.tasksAuthorized ? account.taskLists.map((list) => (
-            <Checkbox
-              key={list.id}
-              isSelected={list.enabled}
-              isDisabled={needsReconnect || patchingTaskListId === list.id}
-              onChange={(enabled) => onToggleTaskList(list.id, enabled)}
-            >
-              <Checkbox.Content>
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                Tarefas: {list.title}
-              </Checkbox.Content>
-            </Checkbox>
-          )) : <p className="text-sm text-muted">Google Tasks não conectado.</p>}
           {account.calendars.length === 0 ? (
             <p className="text-sm text-muted">Nenhum calendário importado.</p>
           ) : null}
