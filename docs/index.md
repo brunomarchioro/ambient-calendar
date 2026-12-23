@@ -4,7 +4,7 @@ Spec buildável do MVP. Decisões: [mapa wayfinder](../.scratch/ambient-calendar
 
 ## 1. Objetivo
 
-Display ambient pessoal no **Waveshare ESP32-C6 Touch LCD 1.47"**: hora, próximo Event, countdown, lista curta e Alerta/Agora. Agenda vem do Google Calendar (read-only) mais Lembretes manuais na web. Offline no device a partir do cache local.
+Display ambient pessoal no **Waveshare ESP32-C6 Touch LCD 1.47"**: hora, próximo Event, countdown, lista curta e Alerta/Agora. Agenda vem **só do Google Calendar** (read-only), a única fonte da verdade. Offline no device a partir do cache local.
 
 Regra:
 
@@ -12,7 +12,7 @@ Regra:
 
 ## 2. Glossário
 
-Termos canônicos em [`CONTEXT.md`](../CONTEXT.md): Ambient Calendar Display, Event, Lembrete, Alerta, Agora, Settings.
+Termos canônicos em [`CONTEXT.md`](../CONTEXT.md): Ambient Calendar Display, Event, Alerta, Agora, Settings.
 
 ## 3. Arquitetura
 
@@ -57,8 +57,8 @@ ESP-IDF ≥ 5.5 + LVGL via BSP Waveshare. Ver §7.
 ```text
 Event
 ├── id            — id interno
-├── source        — google | manual
-├── externalId    — id da instância Google (só source=google)
+├── source        — sempre google
+├── externalId    — id da instância Google
 ├── title
 ├── startAt       — ISO com semântica abaixo
 ├── endAt         — exclusivo; null se timed sem fim
@@ -70,7 +70,7 @@ Event
 
 - Timed: instantes derivados de `dateTime` (offset ou UTC normalizado na app).
 - All-day: `startAt` / `endAt` = meia-noite no `Settings.timezone`; `endAt` exclusivo (espelha Google); `allDay=true`.
-- Lembrete na UI = Event com `source: manual`. Mesmo modelo.
+- Não há Events manuais: para criar ou alterar um Event, use o Google Calendar.
 
 ### Settings (singleton)
 
@@ -94,7 +94,6 @@ A cada Cron (e sync manual `POST /api/google/sync`), **por par (conta, calendár
 2. `events.list` com `singleEvents=true`, `orderBy=startTime`, `timeMin`/`timeMax` = horizonte `[now, now+lookaheadDays)`, `timeZone` = Settings, paginar até acabar.
 3. Upsert D1 por `(googleAccountId, googleCalendarId, externalId)`.
 4. Delete `source=google` desse escopo ausentes do set ou fora do horizonte.
-5. Linhas `manual` intocadas.
 
 **Sem `syncToken`** — incompatível com filtro de tempo. Recorrentes só como instâncias expandidas; sem RRULE no D1.
 
@@ -137,10 +136,7 @@ Auth device: `Authorization: Bearer <DEVICE_API_TOKEN>` só em `/api/device/*`.
 ### Outras rotas (MVP)
 
 ```text
-GET    /api/events
-POST   /api/events          — só manual (Lembrete)
-PUT    /api/events/:id      — só manual
-DELETE /api/events/:id      — só manual
+GET    /api/events          — somente leitura (Events Google)
 
 GET    /api/settings
 PUT    /api/settings
@@ -159,9 +155,9 @@ DELETE /api/google/accounts/:id/disconnect
 
 Google na web: **read-only** (listar). Sem criar/editar Events Google pelo app. Vincular **Contas Google** e escolher **Calendários Google** na Settings.
 
-### Cliente MCP (extensão entregue)
+### Sem MCP próprio
 
-Rota `/mcp` + **Autorização MCP** (OAuth 2.1, KV `OAUTH_KV`). **Cliente MCP** externo (ChatGPT, Claude) administra **Lembretes** via tools — distinto de Conta Google e de Basic Auth web. Ver [ADR 0010](./adr/0010-mcp-reminders-oauth.md) e `CONTEXT.md` (vocabulário).
+O Worker não expõe servidor MCP. Para um assistente de IA ler ou alterar a agenda, use o MCP do Google Calendar. O conector `/mcp` de Lembretes ([ADR 0010](./adr/0010-mcp-reminders-oauth.md)) foi removido junto com os Lembretes manuais; ver [ADR 0017](./adr/0017-google-calendar-ssot.md).
 
 ## 7. Firmware constraints
 
@@ -208,7 +204,7 @@ Não é admin completo.
 
 **Settings:** os quatro campos públicos do §4; status e cadastro/alteração/remoção do PIN do dispositivo; **Contas Google** (conectar/desconectar, calendários habilitados, sync manual). `GET /api/settings` retorna `pinConfigured`, nunca o PIN.
 
-**Agenda:** próximos Events; Google read-only; CRUD de Lembretes (título, data/hora, duração opcional).
+**Agenda:** próximos Events do Google Calendar, somente leitura.
 
 ## 10. Secrets / bootstrap
 
@@ -223,7 +219,7 @@ WEB_BASIC_AUTH_USER
 WEB_BASIC_AUTH_PASSWORD
 ```
 
-Binding KV `OAUTH_KV` (Autorização MCP). Mais binding D1 e `triggers.crons` no Wrangler. Nada de secret em `VITE_*`.
+Binding D1 e `triggers.crons` no Wrangler. Nada de secret em `VITE_*`.
 
 ### Contas Google (OAuth web)
 
@@ -283,7 +279,7 @@ Um Worker serve UI + API + Cron.
 - [ ] TanStack Start + Workers (entry `fetch` + `scheduled`)
 - [ ] D1 + migrations + seed Settings
 - [ ] Sync Google via Cron (modelo §5)
-- [ ] CRUD Lembretes + listagem (Google read-only na API de events)
+- [ ] Listagem de Events Google (read-only na API de events)
 - [ ] `GET`/`PUT /api/settings`
 - [ ] `GET /api/device/schedule` + Bearer
 - [ ] `GET /api/health`
@@ -292,7 +288,6 @@ Um Worker serve UI + API + Cron.
 ### Web
 
 - [ ] Lista de próximos Events
-- [ ] CRUD Lembrete
 - [ ] Settings (4 campos)
 - [ ] Protegido por Basic Auth web ([ADR 0012](./adr/0012-web-basic-auth.md))
 - [ ] Contas Google + calendários na Settings
@@ -312,6 +307,7 @@ Um Worker serve UI + API + Cron.
 - Quiet hours
 - Calendário mensal no display
 - Criar/editar Events Google (web ou device)
+- Lembretes manuais, Google Tasks e MCP próprio (o Google Calendar é a única fonte)
 - Captive portal / provisioning touch
 - Auth de sessão própria na web
 - Multi-device / multi-usuário

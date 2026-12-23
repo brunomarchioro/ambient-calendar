@@ -1,5 +1,7 @@
 # ADR 0010: MCP para Lembretes com Autorização MCP (OAuth-only)
 
+> **Superado** pelo [ADR 0017](0017-google-calendar-ssot.md) (2026-12-23): o conector MCP e os Lembretes manuais foram removidos.
+
 Cliente MCP (ChatGPT, Claude) lista e administra Lembretes via rota `/mcp` no mesmo Cloudflare Worker do app, protegida por **Autorização MCP** (`@cloudflare/workers-oauth-provider` + KV). Sem Bearer token alternativo: OAuth 2.1 desde o dia 1 (PKCE, DCR em `/register` para compatibilidade com ChatGPT). Login humano na tela de consent reutiliza as mesmas credenciais do HTTP Basic Auth da UI web. Deploy single-tenant: um humano, um conjunto de Events; vários Clientes MCP podem registrar-se.
 
 **Tools (inglês; descriptions em PT):**

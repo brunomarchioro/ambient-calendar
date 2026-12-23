@@ -1,10 +1,10 @@
 import { z } from 'zod'
 import { formatInTimeZone } from '@/shared/common/instant'
-import type { EventPublic, ManualEvent } from '@/shared/events/types'
+import type { EventPublic } from '@/shared/events/types'
 
 const eventRowSchema = z.object({
   id: z.string().min(1),
-  source: z.enum(['google', 'manual']),
+  source: z.literal('google'),
   externalId: z.string().min(1).nullable(),
   googleAccountId: z.string().min(1).nullable().optional(),
   googleCalendarId: z.string().min(1).nullable().optional(),
@@ -50,25 +50,13 @@ export function parseEventRow(row: unknown): EventPublic | null {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
   }
-  if (r.source === 'google') {
-    if (r.externalId === null || !r.googleAccountId || !r.googleCalendarId) return null
-    return {
-      ...base,
-      source: 'google',
-      externalId: r.externalId,
-      googleAccountId: r.googleAccountId,
-      googleCalendarId: r.googleCalendarId,
-      calendarSummary: null,
-    }
+  if (r.externalId === null || !r.googleAccountId || !r.googleCalendarId) return null
+  return {
+    ...base,
+    source: 'google',
+    externalId: r.externalId,
+    googleAccountId: r.googleAccountId,
+    googleCalendarId: r.googleCalendarId,
+    calendarSummary: null,
   }
-  if (r.externalId !== null || r.googleAccountId || r.googleCalendarId) return null
-  return { ...base, source: 'manual', externalId: null }
-}
-
-export function manualMutation(
-  event: EventPublic | null,
-): { ok: true; event: ManualEvent } | { ok: false; status: 404 | 409 } {
-  if (event === null) return { ok: false, status: 404 }
-  if (event.source === 'google') return { ok: false, status: 409 }
-  return { ok: true, event }
 }

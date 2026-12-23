@@ -4,7 +4,7 @@ export const events = sqliteTable(
   'Event',
   {
     id: text('id').primaryKey(),
-    source: text('source', { enum: ['google', 'manual'] }).notNull(),
+    source: text('source', { enum: ['google'] }).notNull(),
     externalId: text('externalId'),
     googleAccountId: text('googleAccountId'),
     googleCalendarId: text('googleCalendarId'),
