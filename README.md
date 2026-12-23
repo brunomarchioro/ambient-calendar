@@ -2,6 +2,8 @@
 
 Repositório multi-artefato: aplicação Node/Worker em `app/`, firmware ESP32 em `firmware/`, spec em `docs/`.
 
+Escopo: a agenda vem **só do Google Calendar** (única fonte da verdade). Sem Lembretes manuais, sem Google Tasks e sem MCP próprio.
+
 ## Quick start
 
 ```sh

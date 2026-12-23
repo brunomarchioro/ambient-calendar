@@ -2,6 +2,8 @@
 
 Build the frozen MVP in `docs/index.md` for one operator. Backend, web, and firmware land as eight stacked PRs. Rule. the backend owns calendar data, the ESP32 owns time and presentation. PR order. pr-scaffold, pr-d1, pr-events, pr-device, pr-sync, pr-web, pr-fw-platform, pr-fw-hmi.
 
+> **Nota (2026-12-23):** o escopo foi reduzido ao Google Calendar como única fonte ([ADR 0017](adr/0017-google-calendar-ssot.md)). Os itens sobre Lembretes manuais (`source: manual`), Google Tasks e MCP abaixo são histórico e não valem mais.
+
 ## How to read this
 
 One box is one unit of work. Every box names the evidence that checks it. A nested box is a sub-step of the box above it. Check a box only when its evidence exists, a file, a log line, a screenshot, a test run, or a SHA. The body is a how-to. The appendices explain and record.
@@ -171,6 +173,8 @@ Each live lane runs on its own cloud VM at the PR head. Drive web and HTTP throu
 
 ## Ship manual Event API (pr-events)
 
+> **Escopo atual ([ADR 0017](adr/0017-google-calendar-ssot.md), 2026-12-23):** Lembretes manuais foram removidos. Hoje só existe `GET /api/events`, somente leitura, com Events do Google. As caixas desta seção não se aplicam mais.
+
 **Depends on.** pr-d1.
 
 **Files.**
@@ -273,6 +277,8 @@ Each live lane runs on its own cloud VM at the PR head. Drive web and HTTP throu
 
 ## Sync Google Calendar on Cron (pr-sync)
 
+> **Escopo atual ([ADR 0017](adr/0017-google-calendar-ssot.md), 2026-12-23):** não há mais linhas `manual`; as caixas sobre preservar linhas manuais não se aplicam.
+
 **Depends on.** pr-d1.
 
 **Files.**
@@ -323,6 +329,8 @@ Each live lane runs on its own cloud VM at the PR head. Drive web and HTTP throu
 - [ ] Root appends the PR to the Graphite stack. Operator lands.
 
 ## Build web Agenda and Settings (pr-web)
+
+> **Escopo atual ([ADR 0017](adr/0017-google-calendar-ssot.md), 2026-12-23):** a Agenda é somente leitura; as caixas de CRUD de Lembretes não se aplicam.
 
 **Depends on.** pr-events and pr-device.
 
