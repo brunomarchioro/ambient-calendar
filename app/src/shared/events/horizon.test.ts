@@ -19,14 +19,14 @@ test('horizonEnd adds lookaheadDays in local ms', () => {
 
 test('selectEventsInHorizon keeps overlap in the lookahead window', () => {
   const google = row({ id: 'g1', startAt: '2026-08-27T14:00:00-03:00' })
-  const lembrete = row({ id: 'm1', startAt: '2026-08-27T16:00:00-03:00', endAt: null })
+  const second = row({ id: 'm1', startAt: '2026-08-27T16:00:00-03:00', endAt: null })
   const atNow = new Date('2026-08-27T13:00:00-03:00')
-  expect(selectEventsInHorizon([google, lembrete], { now: atNow, lookaheadDays: 7 }).map((e) => e.id)).toEqual([
+  expect(selectEventsInHorizon([google, second], { now: atNow, lookaheadDays: 7 }).map((e) => e.id)).toEqual([
     'g1',
     'm1',
   ])
   const later = new Date('2026-08-27T15:00:00-03:00')
-  expect(selectEventsInHorizon([google, lembrete], { now: later, lookaheadDays: 7 }).map((e) => e.id)).toEqual(['m1'])
+  expect(selectEventsInHorizon([google, second], { now: later, lookaheadDays: 7 }).map((e) => e.id)).toEqual(['m1'])
 })
 
 test('selectEventsInHorizon drops Events past the lookahead horizon', () => {

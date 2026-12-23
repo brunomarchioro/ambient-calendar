@@ -16,7 +16,6 @@ import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiSettingsRouteImport } from './routes/api/settings'
 import { Route as EventsIndexRouteImport } from './routes/events/index'
 import { Route as ApiDeviceScheduleRouteImport } from './routes/api/device/schedule'
-import { Route as ApiEventsIdRouteImport } from './routes/api/events.$id'
 import { Route as ApiGoogleAccountsRouteImport } from './routes/api/google.accounts'
 import { Route as ApiGoogleSyncRouteImport } from './routes/api/google.sync'
 import { Route as ApiSettingsPinRouteImport } from './routes/api/settings/pin'
@@ -60,11 +59,6 @@ const ApiDeviceScheduleRoute = ApiDeviceScheduleRouteImport.update({
   path: '/api/device/schedule',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiEventsIdRoute = ApiEventsIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ApiEventsRoute,
-} as any)
 const ApiGoogleAccountsRoute = ApiGoogleAccountsRouteImport.update({
   id: '/api/google/accounts',
   path: '/api/google/accounts',
@@ -105,12 +99,11 @@ const ApiGoogleAccountsIdDisconnectRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/api/events': typeof ApiEventsRouteWithChildren
+  '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/settings': typeof ApiSettingsRouteWithChildren
   '/events/': typeof EventsIndexRoute
   '/api/device/schedule': typeof ApiDeviceScheduleRoute
-  '/api/events/$id': typeof ApiEventsIdRoute
   '/api/google/accounts': typeof ApiGoogleAccountsRouteWithChildren
   '/api/google/sync': typeof ApiGoogleSyncRoute
   '/api/settings/pin': typeof ApiSettingsPinRoute
@@ -122,12 +115,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/api/events': typeof ApiEventsRouteWithChildren
+  '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/settings': typeof ApiSettingsRouteWithChildren
   '/events': typeof EventsIndexRoute
   '/api/device/schedule': typeof ApiDeviceScheduleRoute
-  '/api/events/$id': typeof ApiEventsIdRoute
   '/api/google/accounts': typeof ApiGoogleAccountsRouteWithChildren
   '/api/google/sync': typeof ApiGoogleSyncRoute
   '/api/settings/pin': typeof ApiSettingsPinRoute
@@ -140,12 +132,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/settings': typeof SettingsRoute
-  '/api/events': typeof ApiEventsRouteWithChildren
+  '/api/events': typeof ApiEventsRoute
   '/api/health': typeof ApiHealthRoute
   '/api/settings': typeof ApiSettingsRouteWithChildren
   '/events/': typeof EventsIndexRoute
   '/api/device/schedule': typeof ApiDeviceScheduleRoute
-  '/api/events/$id': typeof ApiEventsIdRoute
   '/api/google/accounts': typeof ApiGoogleAccountsRouteWithChildren
   '/api/google/sync': typeof ApiGoogleSyncRoute
   '/api/settings/pin': typeof ApiSettingsPinRoute
@@ -164,7 +155,6 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/events/'
     | '/api/device/schedule'
-    | '/api/events/$id'
     | '/api/google/accounts'
     | '/api/google/sync'
     | '/api/settings/pin'
@@ -181,7 +171,6 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/events'
     | '/api/device/schedule'
-    | '/api/events/$id'
     | '/api/google/accounts'
     | '/api/google/sync'
     | '/api/settings/pin'
@@ -198,7 +187,6 @@ export interface FileRouteTypes {
     | '/api/settings'
     | '/events/'
     | '/api/device/schedule'
-    | '/api/events/$id'
     | '/api/google/accounts'
     | '/api/google/sync'
     | '/api/settings/pin'
@@ -211,7 +199,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SettingsRoute: typeof SettingsRoute
-  ApiEventsRoute: typeof ApiEventsRouteWithChildren
+  ApiEventsRoute: typeof ApiEventsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiSettingsRoute: typeof ApiSettingsRouteWithChildren
   EventsIndexRoute: typeof EventsIndexRoute
@@ -274,13 +262,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDeviceScheduleRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/events/$id': {
-      id: '/api/events/$id'
-      path: '/$id'
-      fullPath: '/api/events/$id'
-      preLoaderRoute: typeof ApiEventsIdRouteImport
-      parentRoute: typeof ApiEventsRoute
-    }
     '/api/google/accounts': {
       id: '/api/google/accounts'
       path: '/api/google/accounts'
@@ -333,18 +314,6 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface ApiEventsRouteChildren {
-  ApiEventsIdRoute: typeof ApiEventsIdRoute
-}
-
-const ApiEventsRouteChildren: ApiEventsRouteChildren = {
-  ApiEventsIdRoute: ApiEventsIdRoute,
-}
-
-const ApiEventsRouteWithChildren = ApiEventsRoute._addFileChildren(
-  ApiEventsRouteChildren,
-)
-
 interface ApiSettingsRouteChildren {
   ApiSettingsPinRoute: typeof ApiSettingsPinRoute
 }
@@ -371,7 +340,7 @@ const ApiGoogleAccountsRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SettingsRoute: SettingsRoute,
-  ApiEventsRoute: ApiEventsRouteWithChildren,
+  ApiEventsRoute: ApiEventsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiSettingsRoute: ApiSettingsRouteWithChildren,
   EventsIndexRoute: EventsIndexRoute,
